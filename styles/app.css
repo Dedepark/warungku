@@ -1,0 +1,274 @@
+/* App specific styles */
+.screen {
+    display: block;
+}
+
+.screen.hide {
+    display: none;
+}
+
+/* Transaction modal styles */
+.transaction-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+}
+
+.transaction-modal.hide {
+    display: none;
+}
+
+.transaction-modal-content {
+    background-color: #1e293b;
+    border-radius: 0.5rem;
+    padding: 1.5rem;
+    width: 100%;
+    max-width: 500px;
+    max-height: 90vh; /* Batasi tinggi maksimal 90% dari layar */
+    overflow-y: auto; /* Tambahkan scroll jika konten terlalu panjang */
+}
+
+.transaction-type-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.transaction-type-button {
+    padding: 0.75rem;
+    border-radius: 0.5rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.15s ease-in-out;
+}
+
+.transaction-type-button.income {
+    background-color: #10b981;
+}
+
+.transaction-type-button.expense {
+    background-color: #ef4444;
+}
+
+.transaction-type-button.income:hover {
+    background-color: #059669;
+}
+
+.transaction-type-button.expense:hover {
+    background-color: #dc2626;
+}
+
+.income-item-row {
+    background-color: #334155;
+    border-radius: 0.5rem;
+    padding: 1rem;
+    margin-bottom: 0.5rem;
+}
+
+.item-suggestions {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background-color: #334155;
+    border: 1px solid #475569;
+    border-radius: 0.5rem;
+    max-height: 200px;
+    overflow-y: auto;
+    z-index: 10;
+}
+
+.item-suggestion {
+    padding: 0.5rem;
+    cursor: pointer;
+}
+
+.item-suggestion:hover {
+    background-color: #475569;
+}
+
+.item-input-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+}
+
+.item-input {
+    width: 100%;
+    padding: 0.5rem;
+    background-color: #475569;
+    border: 1px solid #64748b;
+    border-radius: 0.25rem;
+    color: #f1f5f9;
+}
+
+.item-input:focus {
+    outline: none;
+    border-color: #3b82f6;
+}
+
+.item-subtotal {
+    background-color: #475569;
+    border: 1px solid #64748b;
+    border-radius: 0.25rem;
+    padding: 0.5rem;
+    color: #f1f5f9;
+    width: 100%;
+}
+
+.add-more-items-button {
+    width: 100%;
+    padding: 0.5rem;
+    background-color: #475569;
+    color: #f1f5f9;
+    border: none;
+    border-radius: 0.25rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.15s ease-in-out;
+}
+
+.add-more-items-button:hover {
+    background-color: #64748b;
+}
+
+.modal-buttons {
+    display: flex;
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+.modal-button {
+    flex: 1;
+    padding: 0.75rem;
+    border-radius: 0.5rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.15s ease-in-out;
+}
+
+.modal-button.cancel {
+    background-color: #475569;
+    color: #f1f5f9;
+}
+
+.modal-button.cancel:hover {
+    background-color: #64748b;
+}
+
+.modal-button.save {
+    background-color: #3b82f6;
+    color: white;
+}
+
+.modal-button.save:hover {
+    background-color: #2563eb;
+}
+
+/* Chart container */
+.chart-container {
+    position: relative;
+    height: 250px;
+    width: 100%;
+}
+
+/* --- PERUBAHAN 5: Gaya untuk Modal Pengaturan dan Tentang --- */
+
+/* Settings Modal */
+.settings-modal-content {
+    background-color: #1e293b;
+    border-radius: 0.5rem;
+    padding: 1.5rem;
+    width: 100%;
+    max-width: 500px;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+/* About Modal */
+.about-modal-content {
+    background-color: #1e293b;
+    border-radius: 0.5rem;
+    padding: 1.5rem;
+    width: 100%;
+    max-width: 400px;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+/* Style untuk tombol di dalam modal */
+.settings-modal-content button,
+.about-modal-content button {
+    transition: background-color 0.15s ease-in-out;
+}
+
+.settings-modal-content button:hover,
+.about-modal-content button:hover {
+    opacity: 0.9;
+}
+
+/* --- PERUBAHAN 2: Gaya untuk Notifikasi dan Indikator Stok Rendah --- */
+
+/* Notification Dropdown */
+#notificationDropdown {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: 9999;
+}
+
+.notification-item {
+    padding: 12px 16px;
+    border-bottom: 1px solid #334155;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.notification-item:hover {
+    background-color: #334155;
+}
+
+.notification-item:last-child {
+    border-bottom: none;
+}
+
+.notification-item-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+}
+
+.notification-item-title {
+    font-weight: 500;
+}
+
+.notification-item-stock {
+    font-size: 14px;
+}
+
+.notification-item-stock.low {
+    color: #ef4444;
+    font-weight: 600;
+}
+
+/* Low Stock Indicator on Items Page */
+.low-stock-indicator {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 8px;
+    height: 8px;
+    background-color: #ef4444;
+    border-radius: 50%;
+}

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Masuk - WarungKu</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="styles/global.css">
+    <link rel="stylesheet" href="styles/auth.css">
+    
+    <!-- Supabase JS -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    
+    <!-- Meta for PWA -->
+    <meta name="theme-color" content="#0f172a">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="icon.png">
+</head>
+<body class="bg-slate-900 text-white min-h-screen">
+    <div class="flex flex-col items-center justify-center min-h-screen p-6">
+        <div class="w-full max-w-md">
+            <div class="flex justify-center mb-8">
+                <img src="icon.png" alt="WarungKu Logo" class="w-24 h-24 rounded-full">
+            </div>
+            <h1 class="text-3xl font-bold text-center mb-6">Masuk</h1>
+            
+            <div id="loginForm" class="space-y-4">
+                <div>
+                    <label for="email" class="block text-sm font-medium mb-2">Email</label>
+                    <input type="email" id="email" class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="nama@example.com">
+                </div>
+                <div>
+                    <label for="password" class="block text-sm font-medium mb-2">Password</label>
+                    <input type="password" id="password" class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="•••••••••">
+                </div>
+                <button id="loginBtn" class="w-full py-3 bg-blue-600 hover:bg-blue-700 rounded-lg font-medium transition-colors flex items-center justify-center">
+                    <span id="loginBtnText">Masuk</span>
+                    <div id="loginSpinner" class="spinner ml-2 hide"></div>
+                </button>
+                <p class="text-center text-slate-400 text-sm mt-4">
+                    Belum punya akun? <a href="register.html" class="text-blue-400 hover:underline">Daftar</a>
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Notification Container -->
+    <div id="notificationContainer" class="notification-container"></div>
+    
+    <!-- Common JavaScript -->
+    <script src="js/common.js"></script>
+    
+    <!-- Page-specific JavaScript -->
+    <script src="js/login.js"></script>
+</body>
+</html>

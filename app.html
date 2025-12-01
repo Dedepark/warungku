@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>WarungKu - Manajemen Warung</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="styles/global.css">
+    <link rel="stylesheet" href="styles/app.css">
+    
+    <!-- Supabase JS -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Manifest -->
+    <link rel="manifest" href="manifest.json">
+    
+    <!-- Meta for PWA -->
+    <meta name="theme-color" content="#0f172a">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="icon.png">
+</head>
+<body class="bg-slate-900 text-white min-h-screen">
+    <!-- Fixed Header -->
+    <header class="fixed-header p-4 flex items-center justify-between">
+        <h1 class="text-xl font-bold">WarungKu</h1>
+<div class="flex items-center space-x-3">
+    <button id="notificationBtn" class="relative">
+        <i class="fas fa-bell text-xl"></i>
+        <span id="notificationBadge" class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center hide">0</span>
+    </button>
+    <!-- --- PERUBAHAN 1: Tambahkan dropdown notifikasi --->
+    <div id="notificationDropdown" class="absolute right-0 mt-2 w-80 bg-slate-800 border border-slate-600 rounded-lg shadow-lg z-50 hide">
+        <div class="p-4 border-b border-slate-700">
+            <h3 class="font-medium text-sm">Notifikasi Stok Rendah</h3>
+        </div>
+        <div id="notificationList" class="max-h-80 overflow-y-auto">
+            <!-- Daftar notifikasi akan dimuat di sini -->
+        </div>
+        <div class="p-2 border-t border-slate-700 text-center">
+            <button id="clearAllNotifications" class="text-xs text-blue-400 hover:underline">Tandai semua telah dibaca</button>
+        </div>
+    </div>
+    <button id="profileBtn" class="w-8 h-8 rounded-full overflow-hidden">
+        <img id="profileImage" src="icon.png" alt="Profile">
+    </button>
+</div>
+    </header>
+    
+    <!-- Content Area -->
+    <main class="content-area">
+        <!-- Dashboard Screen -->
+        <div id="dashboardScreen" class="screen">
+            <!-- Summary Cards -->
+            <div class="grid grid-cols-2 gap-4 mb-6">
+                <div class="bg-slate-800 rounded-lg p-4">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-slate-400 text-sm">Pemasukan</span>
+                        <i class="fas fa-arrow-up text-green-500"></i>
+                    </div>
+                    <p id="totalIncome" class="text-2xl font-bold">Rp 0</p>
+                </div>
+                <div class="bg-slate-800 rounded-lg p-4">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-slate-400 text-sm">Pengeluaran</span>
+                        <i class="fas fa-arrow-down text-red-500"></i>
+                    </div>
+                    <p id="totalExpense" class="text-2xl font-bold">Rp 0</p>
+                </div>
+            </div>
+            
+            <!-- Chart -->
+            <div class="bg-slate-800 rounded-lg p-4 mb-6">
+                <h2 class="text-lg font-semibold mb-4">Grafik Transaksi</h2>
+                <div class="chart-container" style="position: relative; height:250px; width:100%;">
+                    <canvas id="transactionChart"></canvas>
+                </div>
+            </div>
+            
+            <!-- Recent Transactions -->
+            <div class="bg-slate-800 rounded-lg p-4">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-lg font-semibold">Transaksi Terbaru</h2>
+                    <button id="viewAllTransactions" class="text-blue-400 text-sm hover:underline">Lihat Semua</button>
+                </div>
+                <div id="recentTransactionsList" class="space-y-3">
+                    <!-- Transaction summaries will be loaded here -->
+                </div>
+            </div>
+        </div>
+        
+        <!-- Transactions Screen -->
+        <div id="transactionsScreen" class="screen hide">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-xl font-bold">Transaksi</h2>
+                <button id="addTransactionBtn" class="bg-blue-600 hover:bg-blue-700 rounded-full w-10 h-10 flex items-center justify-center">
+                    <i class="fas fa-plus"></i>
+                </button>
+            </div>
+            
+            <!-- Filter Tabs -->
+            <div class="flex mb-6 bg-slate-800 rounded-lg p-1">
+                <button id="allTab" class="flex-1 py-2 px-4 rounded-md bg-blue-600 text-white font-medium transition-colors">Semua</button>
+                <button id="incomeTab" class="flex-1 py-2 px-4 rounded-md text-slate-400 font-medium transition-colors">Pemasukan</button>
+                <button id="expenseTab" class="flex-1 py-2 px-4 rounded-md text-slate-400 font-medium transition-colors">Pengeluaran</button>
+            </div>
+            
+            <!-- Transactions List -->
+            <div id="transactionsList" class="space-y-3">
+                <!-- Transactions will be loaded here -->
+            </div>
+        </div>
+        
+        <!-- Items Screen -->
+        <div id="itemsScreen" class="screen hide">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-xl font-bold">Barang</h2>
+                <!-- Removed Add Item button as requested -->
+            </div>
+            
+            <!-- Search Bar -->
+            <div class="mb-6">
+                <div class="relative">
+                    <input type="text" id="searchItem" class="w-full py-3 pl-10 pr-4 bg-slate-800 border border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Cari barang...">
+                    <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400"></i>
+                </div>
+            </div>
+            
+            <!-- Items List -->
+            <div id="itemsList" class="space-y-3">
+                <!-- Items will be loaded here -->
+            </div>
+        </div>
+        
+<!-- Profile Screen -->
+<div id="profileScreen" class="screen hide">
+    <div class="flex flex-col items-center mb-6">
+        <div class="w-24 h-24 rounded-full overflow-hidden mb-4">
+            <!-- --- PERUBAHAN 1: Gunakan icon.png sebagai gambar profil default --->
+            <img id="profileLargeImage" src="icon.png" alt="Profile">
+        </div>
+        <h2 id="profileName" class="text-xl font-bold">Nama Pengguna</h2>
+        <p id="profileEmail" class="text-slate-400">email@example.com</p>
+    </div>
+    
+    <div class="space-y-4">
+        <!-- --- PERUBAHAN 2: Hapus tombol Edit Profil --->
+        <button id="settingsBtn" class="w-full bg-slate-800 hover:bg-slate-700 rounded-lg p-4 flex items-center justify-between transition-colors">
+            <div class="flex items-center">
+                <i class="fas fa-cog mr-3"></i>
+                <span>Pengaturan</span>
+            </div>
+            <i class="fas fa-chevron-right text-slate-400"></i>
+        </button>
+        
+        <button id="aboutBtn" class="w-full bg-slate-800 hover:bg-slate-700 rounded-lg p-4 flex items-center justify-between transition-colors">
+            <div class="flex items-center">
+                <i class="fas fa-info-circle mr-3"></i>
+                <span>Tentang</span>
+            </div>
+            <i class="fas fa-chevron-right text-slate-400"></i>
+        </button>
+        
+        <button id="logoutBtn" class="w-full bg-red-600 hover:bg-red-700 rounded-lg p-4 flex items-center justify-center transition-colors">
+            <i class="fas fa-sign-out-alt mr-2"></i>
+            <span>Keluar</span>
+        </button>
+    </div>
+</div>
+
+<!-- --- PERUBAHAN 3: Tambahkan Modal Pengaturan --->
+<div id="settingsModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50 hide">
+    <div class="bg-slate-800 rounded-lg p-6 w-full max-w-md">
+        <h3 class="text-xl font-bold mb-4">Pengaturan</h3>
+        
+        <div class="space-y-3">
+            <button id="installPwaBtn" class="w-full py-3 bg-blue-600 hover:bg-blue-700 rounded-lg font-medium transition-colors flex items-center justify-center">
+                <i class="fas fa-download mr-2"></i>
+                <span>Instal Aplikasi</span>
+            </button>
+            
+            <button id="importItemsBtn" class="w-full py-3 bg-green-600 hover:bg-green-700 rounded-lg font-medium transition-colors flex items-center justify-center">
+                <i class="fas fa-file-import mr-2"></i>
+                <span>Impor Data Barang</span>
+            </button>
+            
+            <button id="exportItemsBtn" class="w-full py-3 bg-purple-600 hover:bg-purple-700 rounded-lg font-medium transition-colors flex items-center justify-center">
+                <i class="fas fa-file-export mr-2"></i>
+                <span>Ekspor Data Barang</span>
+            </button>
+        </div>
+        
+        <div class="flex space-x-3 pt-4">
+            <button type="button" id="closeSettingsBtn" class="flex-1 py-3 bg-slate-700 hover:bg-slate-600 rounded-lg font-medium transition-colors">Tutup</button>
+        </div>
+    </div>
+</div>
+
+<!-- --- PERUBAHAN 4: Tambahkan Modal Tentang --->
+<div id="aboutModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50 hide">
+    <div class="bg-slate-800 rounded-lg p-6 w-full max-w-md text-center">
+        <h3 class="text-xl font-bold mb-4">Tentang Aplikasi</h3>
+        
+        <div class="flex justify-center mb-4">
+            <img src="icon.png" alt="WarungKu Logo" class="w-20 h-20 rounded-full">
+        </div>
+        
+        <p class="text-slate-300 mb-2">
+            <strong>WarungKu v1.0</strong>
+        </p>
+        <p class="text-sm text-slate-400 leading-relaxed">
+            Aplikasi PWA untuk membantu manajemen data warungmu. Kelola penjualan, pembelian, dan stok barang dengan mudah. Fitur restock barang memudahkan pencatatan pengeluaran dan penambahan stok.
+        </p>
+        
+        <div class="flex space-x-3 pt-4">
+            <button type="button" id="closeAboutBtn" class="flex-1 py-3 bg-slate-700 hover:bg-slate-600 rounded-lg font-medium transition-colors">Tutup</button>
+        </div>
+    </div>
+</div>
+    </main>
+    
+    <!-- Fixed Bottom Navigation -->
+    <nav class="bottom-nav">
+        <div class="grid grid-cols-4 h-16">
+            <button id="navDashboard" class="flex flex-col items-center justify-center text-blue-500">
+                <i class="fas fa-home text-xl mb-1"></i>
+                <span class="text-xs">Beranda</span>
+            </button>
+            <button id="navTransactions" class="flex flex-col items-center justify-center text-slate-400">
+                <i class="fas fa-exchange-alt text-xl mb-1"></i>
+                <span class="text-xs">Transaksi</span>
+            </button>
+            <button id="navItems" class="flex flex-col items-center justify-center text-slate-400">
+                <i class="fas fa-box text-xl mb-1"></i>
+                <span class="text-xs">Barang</span>
+            </button>
+            <button id="navProfile" class="flex flex-col items-center justify-center text-slate-400">
+                <i class="fas fa-user text-xl mb-1"></i>
+                <span class="text-xs">Profil</span>
+            </button>
+        </div>
+    </nav>
+    
+    <!-- Add/Edit Transaction Modal -->
+<div id="transactionModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50 hide">
+    <div class="bg-slate-800 rounded-lg p-6 w-full max-w-md max-h-[90vh] overflow-y-auto">
+            <h3 id="transactionModalTitle" class="text-xl font-bold mb-4">Tambah Transaksi</h3>
+            
+            <!-- Transaction Type Selection -->
+            <div class="mb-4">
+                <label class="block text-sm font-medium mb-2">Jenis Transaksi</label>
+                <div class="grid grid-cols-2 gap-4">
+                    <button type="button" id="incomeTypeBtn" class="py-3 px-4 bg-green-600 hover:bg-green-700 rounded-lg font-medium transition-colors flex items-center justify-center">
+                        <i class="fas fa-arrow-up mr-2"></i>
+                        Penjualan
+                    </button>
+                    <button type="button" id="expenseTypeBtn" class="py-3 px-4 bg-slate-700 hover:bg-slate-600 rounded-lg font-medium transition-colors flex items-center justify-center">
+                        <i class="fas fa-arrow-down mr-2"></i>
+                        Restock
+                    </button>
+                </div>
+                <input type="hidden" id="transactionType" value="income">
+            </div>
+            
+            <!-- Income Transaction Form -->
+            <div id="incomeForm" class="space-y-4">
+                <div>
+                    <label for="receiptNumber" class="block text-sm font-medium mb-2">Nomor Resi</label>
+                    <input type="text" id="receiptNumber" class="w-full px-4 py-3 bg-slate-700 border border-slate-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" readonly>
+                </div>
+                
+                <div class="space-y-2" id="incomeItemsContainer">
+                    <!-- First Item Row -->
+                    <div class="income-item-row bg-slate-700 p-3 rounded-lg">
+                        <div class="mb-2">
+                            <label class="block text-xs font-medium mb-1">Nama Barang</label>
+                            <div class="relative">
+                                <input type="text" class="item-name-input w-full px-3 py-2 bg-slate-600 border border-slate-500 rounded focus:outline-none focus:ring-1 focus:ring-blue-500" placeholder="Ketik nama barang...">
+                                <div class="item-suggestions absolute z-10 w-full bg-slate-700 border border-slate-600 rounded mt-1 max-h-40 overflow-y-auto hide"></div>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-xs font-medium mb-1">Harga</label>
+                                <div class="relative">
+                                    <span class="absolute left-2 top-1/2 transform -translate-y-1/2 text-slate-400 text-xs">Rp</span>
+                                    <input type="number" class="item-price-input w-full pl-8 pr-2 py-2 bg-slate-600 border border-slate-500 rounded focus:outline-none focus:ring-1 focus:ring-blue-500" placeholder="0">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium mb-1">Qty</label>
+                                <input type="number" class="item-qty-input w-full px-2 py-2 bg-slate-600 border border-slate-500 rounded focus:outline-none focus:ring-1 focus:ring-blue-500" placeholder="1" min="1" value="1">
+                            </div>
+                        </div>
+                        <div class="mt-2">
+                            <label class="block text-xs font-medium mb-1">Subtotal</label>
+                            <div class="relative">
+                                <span class="absolute left-2 top-1/2 transform -translate-y-1/2 text-slate-400 text-xs">Rp</span>
+                                <input type="text" class="item-subtotal w-full pl-8 pr-2 py-2 bg-slate-600 border border-slate-500 rounded" readonly>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <button type="button" id="addMoreItemsBtn" class="w-full py-2 bg-slate-700 hover:bg-slate-600 rounded-lg font-medium transition-colors text-sm">
+                    <i class="fas fa-plus mr-2"></i>Tambah Barang Lain
+                </button>
+                
+                <div>
+                    <label for="transactionDate" class="block text-sm font-medium mb-2">Tanggal</label>
+                    <input type="date" id="transactionDate" class="w-full py-3 px-4 bg-slate-700 border border-slate-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                </div>
+                
+                <div>
+                    <label for="transactionCategory" class="block text-sm font-medium mb-2">Kategori</label>
+                    <select id="transactionCategory" class="w-full py-3 px-4 bg-slate-700 border border-slate-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                        <option value="">Pilih Kategori</option>
+                        <!-- Categories will be loaded here -->
+                    </select>
+                </div>
+                
+                <div>
+                    <label for="totalAmount" class="block text-sm font-medium mb-2">Total</label>
+                    <div class="relative">
+                        <span class="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400">Rp</span>
+                        <input type="text" id="totalAmount" class="w-full py-3 pl-10 pr-4 bg-slate-700 border border-slate-600 rounded-lg" readonly>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Expense Transaction Form -->
+            <div id="expenseForm" class="space-y-4 hide">
+                <div>
+                    <label for="expenseItemName" class="block text-sm font-medium mb-2">Nama Barang</label>
+                    <div class="relative">
+                        <input type="text" id="expenseItemName" class="w-full px-4 py-3 bg-slate-700 border border-slate-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Ketik nama barang...">
+                        <div id="expenseItemSuggestions" class="absolute z-10 w-full bg-slate-700 border border-slate-600 rounded mt-1 max-h-40 overflow-y-auto hide"></div>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label for="expensePurchasePrice" class="block text-sm font-medium mb-2">Harga Beli</label>
+                        <div class="relative">
+                            <span class="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400">Rp</span>
+                            <input type="number" id="expensePurchasePrice" class="w-full py-3 pl-10 pr-4 bg-slate-700 border border-slate-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="0">
+                        </div>
+                    </div>
+                    <div>
+                        <label for="expenseSellingPrice" class="block text-sm font-medium mb-2">Harga Jual (Opsional)</label>
+                        <div class="relative">
+                            <span class="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400">Rp</span>
+                            <input type="number" id="expenseSellingPrice" class="w-full py-3 pl-10 pr-4 bg-slate-700 border border-slate-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="0">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label for="expenseItemCategory" class="block text-sm font-medium mb-2">Kategori Barang</label>
+                        <select id="expenseItemCategory" class="w-full py-3 px-4 bg-slate-700 border border-slate-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="">Pilih Kategori</option>
+                            <option value="makanan">Makanan</option>
+                            <option value="minuman">Minuman</option>
+                            <option value="snack">Snack</option>
+                            <option value="sembako">Sembako</option>
+                            <option value="lainnya">Lainnya</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="expenseQuantity" class="block text-sm font-medium mb-2">Jumlah</label>
+                        <input type="number" id="expenseQuantity" class="w-full py-3 px-4 bg-slate-700 border border-slate-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="0" min="1">
+                    </div>
+                </div>
+                
+                <div>
+                    <label for="expenseCategory" class="block text-sm font-medium mb-2">Kategori Pengeluaran</label>
+                    <select id="expenseCategory" class="w-full py-3 px-4 bg-slate-700 border border-slate-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="">Pilih Kategori</option>
+                        <!-- Categories will be loaded here -->
+                    </select>
+                </div>
+                
+                <div>
+                    <label for="expenseDate" class="block text-sm font-medium mb-2">Tanggal</label>
+                    <input type="date" id="expenseDate" class="w-full py-3 px-4 bg-slate-700 border border-slate-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                </div>
+                
+                <div>
+                    <label for="expenseDescription" class="block text-sm font-medium mb-2">Deskripsi</label>
+                    <textarea id="expenseDescription" rows="3" class="w-full py-3 px-4 bg-slate-700 border border-slate-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Tambahkan catatan..."></textarea>
+                </div>
+            </div>
+            
+            <div class="flex space-x-3 pt-4">
+                <button type="button" id="cancelTransactionBtn" class="flex-1 py-3 bg-slate-700 hover:bg-slate-600 rounded-lg font-medium transition-colors">Batal</button>
+                <button type="submit" id="saveTransactionBtn" class="flex-1 py-3 bg-blue-600 hover:bg-blue-700 rounded-lg font-medium transition-colors flex items-center justify-center">
+                    <span id="saveTransactionBtnText">Simpan</span>
+                    <div id="saveTransactionSpinner" class="spinner ml-2 hide"></div>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Notification Container -->
+    <div id="notificationContainer" class="notification-container"></div>
+    
+    <!-- Common JavaScript -->
+    <script src="js/common.js"></script>
+    
+    <!-- Page-specific JavaScript -->
+    <script src="js/app.js"></script>
+    <script src="js/dashboard.js"></script>
+    <script src="js/transactions.js"></script>
+    <script src="js/items.js"></script>
+    <script src="js/profile.js"></script>
+    <script src="js/notifications.js"></script>
+</body>
+</html>
